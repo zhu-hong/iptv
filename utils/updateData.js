@@ -18,6 +18,7 @@ import refreshToken from "./refreshToken.js"
 import { printGreen, printRed, printYellow, printBlue } from "./colorOut.js"
 import { getDateString } from "./time.js"
 import { fetchUrl } from "./net.js"
+import { mirrorPlaylist } from "./playlistMirror.js"
 import { dataPath } from "./paths.js"
 import { readMiguTokenState, markMiguTokenRefreshed, MIGU_TOKEN_REFRESH_INTERVAL_MS } from "./miguTokenState.js"
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs"
@@ -859,6 +860,11 @@ async function runUpdate(hours, options = {}) {
     // 避免重复调用大量 PE API，保持快速模式
     restorePEFromCache('快速模式')
   }
+
+  // 本轮文件都已落盘，把服务实际对外提供的订阅镜像到本地固定路径。
+  // 放在 runUpdate 末尾而不是 update()：updateTV 返回 false（0 频道、跳过更新）时
+  // 不该覆盖已有镜像。
+  await mirrorPlaylist()
 }
 
 // 单飞锁：串行化所有 update() 调用。

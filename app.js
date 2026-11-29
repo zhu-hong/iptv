@@ -16,6 +16,7 @@ import { printBlue, printGreen, printGrey, printMagenta, printRed, printYellow }
 import { channel, interfaceStr, fetchManifestDirect, rewriteManifest, inlineResolvedManifest } from "./utils/appUtils.js";
 import { toProxyManifest, lookup as lookupProxyTarget, pipeUpstream, probeUpstream, fetchNested, manifestCooling, markManifestResult } from "./utils/hlsProxy.js";
 import { dataPath } from "./utils/paths.js";
+import { scheduleMirror } from "./utils/playlistMirror.js";
 import { acceptsGzip, createGzipFileCache } from "./utils/gzipResponse.js";
 import { cachedLogoFile } from "./utils/logoCache.js";
 import { packLogoFile } from "./utils/logoPack.js";
@@ -396,6 +397,18 @@ async function handleRequest(req, res) {
 
   // API 路由
   if (routePath.startsWith('/api/')) {
+    // 这些 POST 会改动 /interface.m3u 的内容（隐藏分组、排序、别名、分组规则、按档禁源、
+    // 台标、复制频道、系统配置、外部源、导入备份）。响应成功发出后同步一次本地镜像，
+    // 不猜文件、不监听目录。
+    const PLAYLIST_MUTATING = new Set([
+      '/api/my-playlist-config', '/api/my-playlist-profiles', '/api/source-profiles',
+      '/api/channel-aliases', '/api/group-keyword-rules', '/api/system-config',
+      '/api/copy-channel', '/api/upload-logo', '/api/remove-logo',
+      '/api/config-backup', '/api/external-sources', '/api/extractors',
+    ])
+    if (method === 'POST' && PLAYLIST_MUTATING.has(routePath)) {
+      res.on('finish', () => { if (res.statusCode === 200) scheduleMirror() })
+    }
     // 鉴权：与页面一致，使用路径中的访问密码（前端在密码模式下会请求 /<pass>/api/...）。
     // 替代旧的、可被伪造的 Referer 头校验。
     if (!passAuthed) {

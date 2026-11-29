@@ -62,3 +62,6 @@ probe-report.md
 
 # YouTube account session in the default data directory
 /youtube-account/
+
+# 本机服务日志（logs/service.log 等）
+logs

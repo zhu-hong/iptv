@@ -1,5 +1,6 @@
 node_modules
-# package-lock.json  # 不应该忽略 lock 文件，它能锁定依赖版本加速构建
+# 本项目用 pnpm：锁文件是 pnpm-lock.yaml（已在仓库里），npm 生成的 lock 不要进仓库
+package-lock.json
 
 # 备份文件
 *.bak

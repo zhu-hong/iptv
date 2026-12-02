@@ -3,6 +3,7 @@
   "version": "5.8.0",
   "license": "GPL-3.0-only",
   "type": "module",
+  "packageManager": "pnpm@12.25.1",
   "scripts": {
     "setup:youtube": "sh scripts/setup-youtube.sh",
     "generate:announcement": "node scripts/generate-announcement-video.mjs",

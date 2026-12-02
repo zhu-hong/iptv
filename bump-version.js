@@ -16,7 +16,7 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { baseChanged, baseImageInfo, pinnedBase, rewriteBase } from './scripts/base-image.mjs'
@@ -126,19 +126,23 @@ pkgContent = pkgContent.replace(
 writeFileSync(pkgPath, pkgContent)
 console.log(`✔ package.json`)
 
-// 2. package-lock.json
+// 2. package-lock.json（已在 fork 中迁移到 pnpm，文件不存在时跳过）
 const lockPath = r('package-lock.json')
-let lockContent = readFileSync(lockPath, 'utf-8')
-lockContent = lockContent.replace(
-  /"version":\s*"[^"]*"/,
-  `"version": "${newVersion}"`
-)
-lockContent = lockContent.replace(
-  /("":\s*\{\s*"name":\s*"iptv",\s*"version":\s*")[^"]*(")/s,
-  `$1${newVersion}$2`
-)
-writeFileSync(lockPath, lockContent)
-console.log(`✔ package-lock.json`)
+if (existsSync(lockPath)) {
+  let lockContent = readFileSync(lockPath, 'utf-8')
+  lockContent = lockContent.replace(
+    /"version":\s*"[^"]*"/,
+    `"version": "${newVersion}"`
+  )
+  lockContent = lockContent.replace(
+    /("":\s*\{\s*"name":\s*"iptv",\s*"version":\s*")[^"]*(")/s,
+    `$1${newVersion}$2`
+  )
+  writeFileSync(lockPath, lockContent)
+  console.log(`✔ package-lock.json`)
+} else {
+  console.log(`↷ package-lock.json 不存在（项目已用 pnpm-lock.yaml），跳过`)
+}
 
 // 3. web/admin.html
 const htmlPath = r('web/admin.html')

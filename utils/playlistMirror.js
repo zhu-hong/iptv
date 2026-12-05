@@ -11,7 +11,7 @@ import { dirname } from 'node:path'
 import { port, pass } from '../config.js'
 import { printGreen, printYellow } from './colorOut.js'
 
-const TARGET = process.env.m3uMirrorPath || '/Users/z/Documents/interface.m3u'
+const TARGET = process.env.m3uMirrorPath || '/Users/z/Documents/iptv/iptv.m3u'
 
 let running = false
 let mirrorTimer = null

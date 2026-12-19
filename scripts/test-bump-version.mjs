@@ -21,7 +21,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const WORKFLOW = '.github/workflows/push_docker.yaml'
-const FILES = ['bump-version.js', 'scripts/base-image.mjs', 'Dockerfile', 'package.json', 'package-lock.json', 'README.md', 'CHANGELOG.md', 'web/admin.html', WORKFLOW]
+// fork 已迁移到 pnpm，仓库里没有 package-lock.json；bump-version.js 缺这个锁文件时会跳过
+const FILES = ['bump-version.js', 'scripts/base-image.mjs', 'Dockerfile', 'package.json', 'README.md', 'CHANGELOG.md', 'web/admin.html', WORKFLOW]
 const { pinnedBase, rewriteBase, baseChanged } = await import('./base-image.mjs')
 
 const tagsIn = (yaml) => [...yaml.matchAll(/akiralereal\/iptv:([\w.]+)/g)].map(m => m[1])
